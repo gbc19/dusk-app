@@ -131,7 +131,8 @@ export function NativeVenueMap({ city, deals, onSelect }: {
             lng: (southwest.lng + northeast.lng) / 2,
           },
         });
-        await map.fitBounds(bounds, 48);
+        // Native SDK padding is physical pixels; keep the 40dp icon inside the map after rotation.
+        await map.fitBounds(bounds, Math.round(56 * (window.devicePixelRatio || 1)));
       } else {
         const center = pins[0]?.coordinate ?? marketForCity(city).center;
         await map.setCamera({ coordinate: center, zoom: pins.length ? 15 : 13 });
