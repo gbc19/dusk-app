@@ -20,7 +20,12 @@ export default defineConfig(({ mode }) => {
   return {
   // The bundled prototype uses the list fallback. Keep website keys out of it.
   envPrefix: mode.startsWith("native") ? "DUSK_NATIVE_PUBLIC_" : "VITE_",
-  plugins: [react()],
+  plugins: [react(), ...(native ? [{
+    name: 'dusk-android-contained-viewport',
+    transformIndexHtml() {
+      return [{ tag: 'script', injectTo: 'head' as const, children: `if(window.Capacitor?.getPlatform()==='android'){document.querySelector('meta[name=viewport]').content='width=device-width, initial-scale=1.0, viewport-fit=contain';document.documentElement.classList.add('native-viewport');}` }];
+    },
+  }] : [])],
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",

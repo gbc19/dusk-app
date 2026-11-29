@@ -8,6 +8,7 @@ function currentScreen(): Screen {
 export function useScreen() {
   const [screen, setScreen] = useState<Screen>(currentScreen);
   useEffect(() => {
+    if (!Number.isInteger(window.history.state?.duskIndex)) window.history.replaceState({ duskIndex: 0 }, '', window.location.href);
     const sync = () => setScreen(currentScreen());
     window.addEventListener("popstate", sync);
     window.addEventListener("hashchange", sync);
@@ -21,8 +22,15 @@ export function useScreen() {
       window.scrollTo(0, 0);
       return;
     }
-    window.history.pushState(null, "", `#${next}`);
+    window.history.pushState({ duskIndex: (window.history.state?.duskIndex ?? 0) + 1 }, "", `#${next}`);
     setScreen(next);
   }, []);
-  return { screen, navigate };
+  const back = useCallback(() => {
+    if (window.history.state?.duskIndex > 0) { window.history.back(); return true; }
+    if (currentScreen() !== 'discover') {
+      window.history.replaceState({ duskIndex: 0 }, '', '#discover'); setScreen('discover'); return true;
+    }
+    return false;
+  }, []);
+  return { screen, navigate, back };
 }

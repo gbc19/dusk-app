@@ -43,3 +43,24 @@ test('backend controls clear simulated browser and native top insets without dou
   await expect(panel.getByRole('button', { name: 'Register test account' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+for (const viewport of [{ width: 844, height: 390 }, { width: 844, height: 240 }]) {
+  test(`short landscape account controls scroll without navigation overlap at ${viewport.height}px`, async ({ page }) => {
+    await page.setViewportSize(viewport); await backendMode(page);
+    await page.route('http://127.0.0.1:55321/rest/v1/**', route => route.fulfill({ json: [], headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' } }));
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const panel = page.getByRole('region', { name: 'Local backend mode' });
+    const nav = page.getByRole('navigation', { name: 'App navigation' });
+    const heading = (await panel.locator('strong').boundingBox())!;
+    const navigation = (await nav.boundingBox())!;
+    expect(navigation.y).toBeGreaterThanOrEqual(heading.y + heading.height);
+    expect(navigation.y + navigation.height).toBeLessThanOrEqual(viewport.height);
+    await panel.getByText('Local test account', { exact: true }).click();
+    const input = panel.getByLabel('Email', { exact: true }); await input.focus();
+    expect(await nav.evaluate(element => getComputedStyle(element).position)).toBe('static');
+    const verify = panel.getByRole('button', { name: 'Verify email code' });
+    await verify.scrollIntoViewIfNeeded(); await expect(verify).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+    await page.setViewportSize({ width: 390, height: 812 }); await input.blur();
+    expect(await nav.evaluate(element => getComputedStyle(element).position)).toBe('fixed');
+  });
+}

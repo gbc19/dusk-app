@@ -1507,7 +1507,7 @@ footer {
     font-size: 24px;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 560px) and (max-width: 1024px) {
   :root {
     --bottom-nav-height: 68px;
     --bottom-safe-area: env(safe-area-inset-bottom, 0px);
@@ -1959,7 +1959,7 @@ footer {
 }
 
 /* Keep preview labels readable in compact cards and clear the top notch. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 560px) and (max-width: 1024px) {
   :root {
     --top-safe-area: max(env(safe-area-inset-top, 0px), var(--dusk-native-top-inset, 0px));
   }
@@ -2038,7 +2038,7 @@ footer .logo .brand-wordmark {
     transform: translateX(-50%);
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 560px) and (max-width: 1024px) {
   .header .logo {
     height: 50px;
     min-height: 50px;
@@ -2059,7 +2059,7 @@ footer .logo .brand-wordmark {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 560px) and (max-width: 1024px) {
   footer > .logo {
     display: none;
   }
@@ -2073,7 +2073,7 @@ footer .logo .brand-wordmark {
   color: #d2c2de;
   line-height: 1.6;
 }
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 560px) and (max-width: 1024px) {
   /* The filter strip scrolls locally; the page itself must not overflow. */
   .categories {
     display: flex;
@@ -2186,3 +2186,35 @@ footer .logo .brand-wordmark {
 .backend-account label { display: block; margin-top: .5rem; }
 .backend-account input { display: block; width: min(90%, 26rem); }
 .backend-actions { display: flex; flex-wrap: wrap; }
+.map-canvas .venue-marker { gap: 3px; min-width: 48px; min-height: 44px; padding: 4px 7px; }
+.venue-marker img { object-fit: contain; flex: 0 0 auto; }
+.venue-marker span { font-weight: 800; color: #ffd0ac; }
+.map-retry { min-height: 44px; padding: 8px 16px; border: 1px solid #a779b5; border-radius: 8px; color: #ffe5d0; background: #35233f; }
+
+/* Android's contained viewport is clipped by Capacitor at all four system insets.
+   Browser/iOS keep their existing safe-area behavior. No second native padding layer. */
+.native-viewport { --top-safe-area: 0px; --bottom-safe-area: 0px; }
+.native-viewport .backend-status { padding: 12px 16px; }
+.backend-status > p { margin: 6px 0; }
+.backend-account { margin-top: 6px; }
+.backend-account summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+.backend-account input, .backend-account select { scroll-margin-block: 16px; }
+.modal { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+.modal .detail-location { font-size: 12px; margin: 4px 0 16px; color: #e7b690; }
+.modal .detail-description { font-size: 15px; line-height: 1.6; }
+.modal .detail-offer { font-size: 21px; color: #ffba8c; margin: 16px 0 8px; }
+@media (max-width: 767px), (max-height: 560px) and (max-width: 1024px) {
+  .app-screen-discover .mobile-intro { padding-top: 6px; }
+  .app-screen-discover .heading-row { margin-bottom: 6px; }
+  .app-screen-discover .tools { gap: 6px; }
+  .modal .primary { width: 100%; }
+}
+@media (max-height: 560px) and (max-width: 1024px) {
+  .app-navigation { position: fixed; top: auto; bottom: 0; left: 0; right: 0; transform: none; height: calc(56px + var(--bottom-safe-area, 0px)); }
+  :root { --bottom-nav-height: 56px; }
+  .app-navigation a { min-height: 44px; flex-direction: row; padding: 4px 8px; }
+  .screen-map .map-canvas { height: clamp(180px, calc(100dvh - 220px), 412px); }
+  /* Keyboard + short viewport: navigation stays in normal flow instead of covering inputs. */
+  body:has(.backend-account input:focus) .app-navigation { position: static; }
+  body:has(.backend-account input:focus) { padding-bottom: 16px; }
+}

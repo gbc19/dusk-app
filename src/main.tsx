@@ -44,7 +44,7 @@ function readSaved(key: string): unknown {
   }
 }
 export function App({ publicCatalog }: { publicCatalog?: unknown } = {}) {
-  const { screen, navigate } = useScreen();
+  const { screen, navigate, back } = useScreen();
   const nativeAndroid = Capacitor.getPlatform() === "android";
   const realMode = publicCatalog !== undefined;
   const savedKey = realMode ? "dusk-saved-venues" : "dusk-saved";
@@ -72,6 +72,10 @@ export function App({ publicCatalog }: { publicCatalog?: unknown } = {}) {
   const savedOnly = screen === "saved" || (screen === "map" && mapSavedOnly);
   const saved = useMemo(() => knownSavedIds(storedSaved, listings), [storedSaved, listings]);
   const selected = listings.find(({ id }) => id === selectedId);
+  useEffect(() => {
+    window.__duskHandleBack = () => { if (selectedId !== null) { setSelectedId(null); return true; } return back(); };
+    return () => { delete window.__duskHandleBack; };
+  }, [selectedId, back]);
   useEffect(() => {
     if (selectedId !== null && !listings.some(({ id }) => id === selectedId)) setSelectedId(null);
   }, [listings, selectedId]);
@@ -529,10 +533,11 @@ export function App({ publicCatalog }: { publicCatalog?: unknown } = {}) {
               {selected.venue.isDemo ? "FICTIONAL VENUE · LAUNCH PREVIEW" : "VENUE DETAILS"}
             </div>
             <h2 id="venue-title">{selected.venue.name}</h2>
+            <p className="detail-location">{selected.venue.neighborhood} · {selected.venue.city}</p>
             {"offer" in selected ? (
               <>
-                <p>{selected.description}</p>
-                <h3>{selected.offer}</h3>
+                <p className="detail-description">{selected.description}</p>
+                <h3 className="detail-offer">{selected.offer}</h3>
                 <p>
                   <Clock size={15} /> Sample hours: {selected.time}
                 </p>

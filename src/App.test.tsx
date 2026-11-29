@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, act } from "@testing-library/react";
 import { App } from "./main";
 import { filterDeals, deals } from "./data";
 beforeEach(() => {
@@ -32,6 +32,14 @@ test("saves a spot and shows it in saved view", () => {
   expect(screen.getByText("The Velvet Room")).toBeInTheDocument();
   expect(screen.queryByText("Ember & Violet")).not.toBeInTheDocument();
   expect(JSON.parse(localStorage.getItem("dusk-saved")!)).toEqual([1]);
+});
+test('native Back dismisses details first and does not add navigation history', () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'The Velvet Room' }));
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  act(() => { expect(window.__duskHandleBack!()).toBe(true); });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(window.location.hash).toBe(''); expect(window.__duskHandleBack!()).toBe(false);
 });
 test("city switching and search update displayed venues", () => {
   render(<App />);
