@@ -1,5 +1,7 @@
 # Local customer integration — Phase 6B.4
 
+Current Android viewport/navigation corrections, native evidence, backlog dispositions and the consolidated retest are in [the refinement record](phase-6b4-refinements.md). Android uses Capacitor's built-in contained viewport/system-bar/IME handling; the earlier custom top-inset plugin has been removed. A full APK rebuild/install is required for these native changes.
+
 This milestone is local and synthetic. It creates no hosted project and enables no real venue, promotion, payment, or redemption. No database schema migration is required. Existing RLS, MFA gates, approval, verification, immutable history, and release controls are preserved. Local email signup is now enabled with confirmation required. Mail stays in the local test-mail service.
 
 ## Application boundary

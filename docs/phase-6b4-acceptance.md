@@ -25,6 +25,8 @@ Codex's read-only inspection of the founder checkout confirmed baseline HEAD, th
 
 ## Follow-up corrections
 
+**Consolidated round:** the founder subsequently verified commit `29d9bc4` on November 29: install, at-rest portrait status clearance, expanded account panel, corrected discovery label, disabled publication/empty public feed, keyboard scrolling, portrait resume, native Maps/three markets, and restoration/regression of the normal demo. The founder also identified scrolling, landscape, gesture-bar, keyboard and contrast defects. The top-padding approach described below is historical and is replaced by [the consolidated viewport/refinement work](phase-6b4-refinements.md), which contains the item-by-item audit and single remaining acceptance pass.
+
 The result count previously displayed `Demo offers` unconditionally. It now displays `Venue discovery` for a supplied public/backend catalog and retains `Demo offers` for the bundled fictional catalog. This wording grants no publication or redemption authority.
 
 The backend test panel preceded the header but had no safe-area padding. The panel now uses the larger of browser safe-area and native top-inset values, plus ordinary spacing. A small read-only Android plugin obtains status-bar/cutout geometry in CSS pixels. The hook refreshes after initial layout, resize, focus, and visibility changes, and cleans up listeners. It does not change system-bar configuration, consume native insets, move map views, add a dependency, or alter Maps credentials. The normal demo bundle has no backend panel.
@@ -32,6 +34,8 @@ The backend test panel preceded the header but had no safe-area padding. The pan
 Chromium checks simulate nonzero browser/native insets and ensure they are not added together. Native hook tests mock the bridge. APK compilation checks Java integration. These checks do not prove the final visual result on a device. No emulator was connected during this review's ADB availability check.
 
 ## Closure decision
+
+The checklist in this section describes the earlier `29d9bc4` follow-up. Use the consolidated refinement document for current evidence and closure recommendation. Do not close this phase until the required Android corrections have actually been verified.
 
 The founder's manual evidence resolves the previous Windows backend and emulator-connectivity blockers for the accepted baseline. Core Phase 6B.4 behavior is accepted within the local synthetic scope. Formal sign-off on the follow-up UI correction still needs one targeted Pixel 8 retest after installing the updated APK:
 
