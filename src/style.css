@@ -1323,6 +1323,7 @@ capacitor-google-map.map-canvas {
 }
 
 /* App destinations share a single set of city, search, and category filters. */
+.dusk-application { position: relative; }
 [hidden] {
   display: none !important;
 }

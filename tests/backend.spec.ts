@@ -64,3 +64,11 @@ for (const viewport of [{ width: 844, height: 390 }, { width: 844, height: 240 }
     expect(await nav.evaluate(element => getComputedStyle(element).position)).toBe('fixed');
   });
 }
+test('desktop navigation is anchored to the application header below backend controls', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 }); await backendMode(page);
+  await page.route('http://127.0.0.1:55321/rest/v1/**', route => route.fulfill({ json: [], headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' } }));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const panel = (await page.getByRole('region', { name: 'Local backend mode' }).boundingBox())!;
+  const navigation = (await page.getByRole('navigation', { name: 'App navigation' }).boundingBox())!;
+  expect(navigation.y).toBeGreaterThanOrEqual(panel.y + panel.height);
+});

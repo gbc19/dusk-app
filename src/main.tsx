@@ -124,7 +124,7 @@ export function App({ publicCatalog }: { publicCatalog?: unknown } = {}) {
   ];
   const selectedDirections = venueDirectionsUrl(selected?.venue);
   return (
-    <>
+    <div className="dusk-application">
       <header className="header">
         <a
           className="logo"
@@ -580,7 +580,7 @@ export function App({ publicCatalog }: { publicCatalog?: unknown } = {}) {
           </section>
         </div>
       )}
-    </>
+    </div>
   );
 }
 export function Application() {
