@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 import type { City, Listing } from "../data";
-import { venueMapPosition } from "../domain/catalog";
+import { venuePins, markerIcon } from '../maps/pins';
 import { marketForCity } from "../domain/markets";
 import { loadGoogleMaps } from "../maps/loader";
 
@@ -22,6 +22,9 @@ export function VenueMap({
 }) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<google.maps.Map | null>(null);
+  const markerRefs = useRef(new Map<string, { marker: google.maps.marker.AdvancedMarkerElement; button: HTMLButtonElement; label: HTMLSpanElement; listing: Listing }>());
+  const [attempt, setAttempt] = useState(0);
+  const clearMarkers = () => { markerRefs.current.forEach(({ marker }) => { marker.map = null; }); markerRefs.current.clear(); };
   const selectRef = useRef(onSelect);
   selectRef.current = onSelect;
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -31,10 +34,7 @@ export function VenueMap({
   const [userPosition, setUserPosition] =
     useState<google.maps.LatLngLiteral | null>(null);
   const pins = useMemo(
-    () => deals.flatMap((listing) => {
-      const position = venueMapPosition(listing.venue);
-      return position ? [{ listing, position }] : [];
-    }),
+    () => venuePins(deals),
     [deals],
   );
   useEffect(() => {
@@ -43,6 +43,7 @@ export function VenueMap({
     const fail = () => {
       if (!cancelled) {
         setStatus("error");
+        clearMarkers();
         mapRef.current = null;
       }
     };
@@ -67,39 +68,44 @@ export function VenueMap({
       cancelled = true;
       window.removeEventListener("dusk-maps-error", fail);
       mapRef.current = null;
+      clearMarkers();
     };
-  }, [apiKey]);
+  }, [apiKey, attempt]);
   useEffect(() => {
-    if (!active || status !== "ready" || !mapRef.current) return;
+    if (status !== "ready" || !mapRef.current) return;
     const map = mapRef.current;
-    const markers: google.maps.marker.AdvancedMarkerElement[] = [];
+    const markers = markerRefs.current;
+    const wanted = new Set(pins.map(({ listing }) => listing.venue.id));
+    for (const [id, entry] of markers) if (!wanted.has(id)) { entry.marker.map = null; markers.delete(id); }
     const bounds = new google.maps.LatLngBounds();
-    for (const { listing, position } of pins) {
+    for (const { listing, coordinate: position, count } of pins) {
       const { venue } = listing;
       const title = venue.isDemo ? `${venue.name} — demo location` : venue.name;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "venue-marker";
-      button.textContent = "offer" in listing && listing.category === "$1 drinks" ? "$1" : "●";
+      let entry = markers.get(venue.id);
+      if (!entry) {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'venue-marker';
+        const image = document.createElement('img'); image.src = markerIcon; image.alt = ''; image.width = 24; image.height = 20;
+        const label = document.createElement('span'); button.append(image, label);
+        const marker = new google.maps.marker.AdvancedMarkerElement({ map: active ? map : null, position, content: button, title });
+        entry = { marker, button, label, listing };
+        const selected = entry;
+        button.addEventListener('click', () => selectRef.current(selected.listing));
+        markers.set(venue.id, entry);
+      }
+      const { button, marker, label } = entry;
+      entry.listing = listing; marker.position = position; marker.title = title; marker.map = active ? map : null;
+      label.textContent = "offer" in listing && listing.category === "$1 drinks" ? "$1" : "D";
       button.setAttribute(
         "aria-label",
         "offer" in listing
-          ? `${venue.name}: ${listing.offer}. Demo coordinates. Open venue preview`
+          ? `${venue.name}: ${listing.offer}. Demo coordinates. Open venue preview${count > 1 ? `. ${count} matching previews` : ''}`
           : `${venue.name}. Open venue details`,
-      );
-      button.addEventListener("click", () => selectRef.current(listing));
-      markers.push(
-        new google.maps.marker.AdvancedMarkerElement({
-          map,
-          position,
-          content: button,
-          title,
-        }),
       );
       bounds.extend(position);
     }
     if (pins.length === 1) {
-      map.setCenter(pins[0].position);
+      map.setCenter(pins[0].coordinate);
       map.setZoom(15);
     } else if (pins.length > 1) {
       map.fitBounds(bounds, 60);
@@ -109,11 +115,6 @@ export function VenueMap({
       );
       map.setZoom(13);
     }
-    return () => {
-      markers.forEach((marker) => {
-        marker.map = null;
-      });
-    };
   }, [city, pins, status, active]);
   useEffect(() => {
     if (!userPosition || status !== "ready" || !mapRef.current) return;
@@ -201,6 +202,7 @@ export function VenueMap({
           </p>
         </div>
       )}
+      {apiKey && status === 'error' && <button className="map-retry" onClick={() => setAttempt(value => value + 1)}>Retry map</button>}
       {locationStatus && <p role="status">{locationStatus}</p>}
     </section>
   );

@@ -43,6 +43,23 @@ class FakeMarker {
   }
 }
 const active = () => markers.filter((marker) => marker.map);
+test('browser markers are unique by venue and retain identity when filtering', async () => {
+  const select = vi.fn();
+  const duplicate = { ...deals[0], id: 999, offer: 'Second fictional preview' };
+  const view = render(<VenueMap city="Atlantic City" deals={[deals[0], duplicate, deals[1]]} onSelect={select} apiKey="test-key" />);
+  await waitFor(() => expect(active()).toHaveLength(2));
+  const first = active()[0];
+  expect(first.content?.querySelector('img')).toBeTruthy();
+  view.rerender(<VenueMap city="Atlantic City" deals={[duplicate]} onSelect={select} apiKey="test-key" />);
+  await waitFor(() => expect(active()).toHaveLength(1)); expect(active()[0]).toBe(first);
+  fireEvent.click(first.content!); expect(select).toHaveBeenLastCalledWith(duplicate);
+});
+test('browser map retries initialization after a recoverable failure', async () => {
+  vi.mocked(loadGoogleMaps).mockRejectedValueOnce(new Error('Synthetic offline'));
+  render(<VenueMap city="Atlantic City" deals={deals.slice(0, 1)} onSelect={vi.fn()} apiKey="test-key" />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Retry map' }));
+  await waitFor(() => expect(active()).toHaveLength(1)); expect(loadGoogleMaps).toHaveBeenCalledTimes(2);
+});
 beforeEach(() => {
   localStorage.setItem("dusk-market", "atlantic-city");
   maps = [];

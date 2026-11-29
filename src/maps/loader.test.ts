@@ -43,3 +43,13 @@ test("rejects script network failures", async () => {
     .dispatchEvent(new Event("error"));
   await result;
 });
+test('a failed script can be explicitly retried without leaving duplicate scripts', async () => {
+  const { loadGoogleMaps } = await import('./loader');
+  const first = expect(loadGoogleMaps('test-key')).rejects.toThrow();
+  document.querySelector('script[src*="maps.googleapis.com"]')!.dispatchEvent(new Event('error'));
+  await first;
+  const retry = loadGoogleMaps('test-key');
+  expect(document.querySelectorAll('script[src*="maps.googleapis.com"]')).toHaveLength(1);
+  const sdk = { maps: { marker: { AdvancedMarkerElement: class {} } } };
+  vi.stubGlobal('google', sdk); window.__duskMapsReady!(); await expect(retry).resolves.toBe(sdk);
+});

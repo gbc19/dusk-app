@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { deals } from "../data";
 import { openNativeMap } from "../maps/native";
@@ -6,6 +6,16 @@ import { NativeVenueMap } from "./NativeVenueMap";
 
 vi.mock("../maps/native", () => ({ openNativeMap: vi.fn() }));
 const open = vi.mocked(openNativeMap);
+test('native map retry leaves the fallback usable and opens one pin per venue', async () => {
+  const map = { setOnMarkerClickListener: vi.fn(), addMarkers: vi.fn().mockResolvedValue(['one']), removeMarkers: vi.fn(), fitBounds: vi.fn(), setCamera: vi.fn(), destroy: vi.fn() };
+  open.mockRejectedValueOnce(new Error('Synthetic offline')).mockResolvedValueOnce({ map, LatLngBounds: class {} } as unknown as NonNullable<Awaited<ReturnType<typeof openNativeMap>>>);
+  const duplicate = { ...deals[0], id: 999 };
+  render(<NativeVenueMap city="Atlantic City" deals={[deals[0], duplicate]} onSelect={vi.fn()} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Retry map' }));
+  await waitFor(() => expect(map.addMarkers).toHaveBeenCalled());
+  expect(map.addMarkers.mock.calls[0][0]).toHaveLength(1);
+  expect(map.addMarkers.mock.calls[0][0][0].iconUrl).toContain('.png');
+});
 afterEach(() => {
   cleanup();
   open.mockReset();
@@ -42,8 +52,9 @@ test("native markers use filtered venue coordinates and open the original listin
   expect(select).toHaveBeenCalledWith(deals[0]);
   view.rerender(<NativeVenueMap city="Atlantic City" deals={[deals[1]]} onSelect={select} />);
   await waitFor(() => expect(map.setCamera).toHaveBeenCalled());
-  expect(map.removeMarkers).toHaveBeenCalledWith(["first", "second"]);
-  tap({ markerId: "next" });
+  expect(map.removeMarkers).toHaveBeenCalledWith(["first"]);
+  expect(map.addMarkers).toHaveBeenCalledTimes(1);
+  tap({ markerId: "second" });
   expect(select).toHaveBeenLastCalledWith(deals[1]);
   view.unmount();
   await waitFor(() => expect(map.destroy).toHaveBeenCalledTimes(1));

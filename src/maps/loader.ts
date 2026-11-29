@@ -11,6 +11,8 @@ export function loadGoogleMaps(key: string): Promise<typeof google> {
     const script = document.createElement("script");
     let settled = false;
     const fail = () => {
+      loading = undefined;
+      script.remove();
       window.dispatchEvent(new Event("dusk-maps-error"));
       if (!settled) {
         settled = true;
