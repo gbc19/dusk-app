@@ -127,6 +127,8 @@ Backend tests target the fixed local stack and use synthetic identities. Custome
 
 ## Verification boundaries for this implementation
 
+Historical automated/agent limits below describe the original implementation session. The founder subsequently completed browser and Pixel 8 acceptance tests, including backend connectivity and authentication. See [November 29 acceptance evidence and remaining follow-up](phase-6b4-acceptance.md) and the [proposed Phase 6C plan](phase-6c-plan.md). The follow-up inset correction requires rebuilding/installing the APK because it adds a read-only Java plugin.
+
 The Windows application/component and Chromium suites ran locally. Initial high-concurrency runs hit worker/test timeouts; reduced-concurrency reruns passed. The Windows firewall guard mocks passed. Actual database rebuild, all 78 database assertions, the existing seven Auth/API scenarios plus parent, and six customer Auth scenarios plus parent passed against a disposable Supabase stack in GitHub Actions. Web/native builds and public asset scans also ran in CI.
 
 The local Windows Docker engine/experimental stack owner timed out, so these real Auth/database suites could not be repeated in this Windows session. The founder's retained database was never reset. The Pixel 8 reported unauthorized through host ADB, so no reverse mapping, native backend request, or live native authentication was verified. Native lifecycle behavior and Maps still require the manual emulator checklist. Do not treat browser mocks or CI Auth tests as proof of Android connectivity or external firewall isolation.

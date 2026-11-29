@@ -1961,7 +1961,7 @@ footer {
 /* Keep preview labels readable in compact cards and clear the top notch. */
 @media (max-width: 767px) {
   :root {
-    --top-safe-area: env(safe-area-inset-top, 0px);
+    --top-safe-area: max(env(safe-area-inset-top, 0px), var(--dusk-native-top-inset, 0px));
   }
   html {
     scroll-padding-top: calc(85px + var(--top-safe-area));
@@ -2173,7 +2173,14 @@ footer .logo .brand-wordmark {
   }
 }
 /* Local backend controls are isolated from existing demo navigation and cards. */
-.backend-status { padding: 1rem; background: #211c29; color: #fff; }
+.backend-status {
+  padding: 1rem;
+  padding-top: calc(1rem + max(var(--top-safe-area, env(safe-area-inset-top, 0px)), var(--dusk-native-top-inset, 0px)));
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  background: #211c29;
+  color: #fff;
+}
 .backend-status button, .backend-status input, .backend-status select { min-height: 44px; padding: .6rem; margin: .25rem; }
 .backend-account { max-width: 38rem; margin-top: 1rem; }
 .backend-account label { display: block; margin-top: .5rem; }

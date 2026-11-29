@@ -325,7 +325,7 @@ export function App({ publicCatalog }: { publicCatalog?: unknown } = {}) {
           <div className="results-row">
             <span>
               {visible.length} {visible.length === 1 ? "spot" : "spots"} to
-              discover <span className="muted">· Demo offers</span>
+              discover <span className="muted">· {realMode ? "Venue discovery" : "Demo offers"}</span>
             </span>
             {screen === "map" && (
               <button

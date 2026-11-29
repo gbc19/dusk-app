@@ -1,11 +1,13 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type CSSProperties } from 'react';
 import type { BackendConfig } from './config';
 import { createBackend } from './client';
 import { loadPublicCatalog } from './catalog';
 import { AccountPanel } from './AccountPanel';
 import type { RealVenue } from '../domain/models';
+import { useNativeTopInset } from './useNativeTopInset';
 
 export function BackendGate({ config, native, children }: { config: Extract<BackendConfig, { mode: 'backend' }>; native: boolean; children: (catalog: RealVenue[]) => ReactNode }) {
+  const topInset = useNativeTopInset(native);
   const [client] = useState(() => createBackend(config, native));
   const [catalog, setCatalog] = useState<RealVenue[]>([]);
   const [status, setStatus] = useState('Loading backend discovery…');
@@ -30,7 +32,7 @@ export function BackendGate({ config, native, children }: { config: Extract<Back
     return () => { alive = false; ++generation; clearInterval(timer); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('focus', visibility); };
   }, [client, attempt]);
   return <>
-    <section className="backend-status" aria-label="Local backend mode">
+    <section className="backend-status" aria-label="Local backend mode" style={{ '--dusk-native-top-inset': `${topInset}px` } as CSSProperties}>
       <strong>LOCAL BACKEND TEST MODE · 21+ · No redemption</strong>
       {native && <p>DUSK_LOCAL_BACKEND_BUILD · Emulator testing only</p>}
       <p role="status">{status}</p><button onClick={() => retry(n => n + 1)}>Refresh backend</button>

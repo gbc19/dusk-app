@@ -69,6 +69,8 @@ Phase 6B.3 adds an independent local database and security foundation. See [Loca
 
 Phase 6B.4 adds an explicit local backend mode and synthetic customer email-code authentication. See [Local application integration and acceptance checklist](docs/backend-integration.md). Default demo browsing remains independent of Supabase.
 
+See [Phase 6B.4 founder acceptance evidence and closure checklist](docs/phase-6b4-acceptance.md) and the [proposed Phase 6C venue-management plan](docs/phase-6c-plan.md). Phase 6C implementation and production publication remain unauthorized.
+
 [Data model design](docs/data-model.md) documents venue, customer, and staff contracts and future relationships. Offers reference shared venue IDs; numeric saved-deal IDs remain compatible. Customer/staff types are not instantiated or persisted. Promoter profiles, nightlife events, guest lists, and table reservations remain fixed off with no MVP UI, backend, or services.
 
 Saved spots stay in browser local storage with a session-only fallback if storage fails. Backend customer accounts are available only in the explicit local test mode. Real inventory, production verification, age verification, and redemption require later implementation.
